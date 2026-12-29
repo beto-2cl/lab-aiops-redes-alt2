@@ -1,0 +1,68 @@
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: noc-prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-lifecycle"
+    ports:
+      - "9090:9090"
+    networks:
+      - noc-net
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: noc-alertmanager
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "9093:9093"
+    networks:
+      - noc-net
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: noc-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin_aiops
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - noc-net
+
+  itsm-api:
+    build: ./itsm_api
+    container_name: noc-itsm-itil4
+    environment:
+      - DB_PATH=/data/itsm_itil4.db
+    volumes:
+      - itsm-data:/data
+      - ../students:/students:ro
+    ports:
+      - "8080:8080"
+    networks:
+      - noc-net
+
+  net-exporter:
+    build: ./net_exporter
+    container_name: noc-net-exporter
+    ports:
+      - "9105:9105"
+    networks:
+      - noc-net
+
+networks:
+  noc-net:
+    driver: bridge
+
+volumes:
+  itsm-data:

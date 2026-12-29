@@ -1,0 +1,22 @@
+groups:
+  - name: aiops_network_alerts
+    rules:
+      - alert: HighPacketLoss
+        expr: net_link_packet_loss_pct > 5
+        for: 20s
+        labels:
+          severity: critical
+          itil_practice: IncidentManagement
+        annotations:
+          summary: "Pérdida de paquetes crítica en {{ $labels.link }}"
+          description: "El enlace {{ $labels.link }} presenta {{ $value }}% de pérdida de paquetes."
+
+      - alert: HighLatencyRTT
+        expr: net_link_rtt_ms > 80
+        for: 20s
+        labels:
+          severity: warning
+          itil_practice: EventManagement
+        annotations:
+          summary: "Latencia elevada en {{ $labels.link }}"
+          description: "RTT actual de {{ $value }} ms supera el umbral SLA de 80 ms."

@@ -1,0 +1,15 @@
+global:
+  resolve_timeout: 2m
+
+route:
+  group_by: ["alertname", "severity"]
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 5m
+  receiver: "itsm-itil4-webhook"
+
+receivers:
+  - name: "itsm-itil4-webhook"
+    webhook_configs:
+      - url: "http://itsm-api:8080/api/webhooks/alertmanager"
+        send_resolved: true

@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - "/etc/prometheus/alert_rules.yml"
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: "net-exporter"
+    static_configs:
+      - targets: ["net-exporter:9105"]
+
+  - job_name: "itsm-itil4"
+    static_configs:
+      - targets: ["itsm-api:8080"]

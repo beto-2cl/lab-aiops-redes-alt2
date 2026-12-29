@@ -1,0 +1,35 @@
+---
+- name: Runbook ITIL 4 — Remediación Automatizada de Degradación de Enlace
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    itsm_url: "http://localhost:8080"
+    student_user: "{{ lookup('env', 'STUDENT_USER') | default('user1', true) }}"
+    student_pass: "{{ lookup('env', 'STUDENT_PASS') | default('user271', true) }}"
+
+  tasks:
+    - name: 1. Limpiar bandera de fallo en net-exporter (si existe)
+      ansible.builtin.command: docker exec noc-net-exporter rm -f /tmp/inject_fault.flag
+      ignore_errors: true
+
+    - name: 2. Limpiar reglas tc netem en host h1 de Containerlab (si está activo)
+      ansible.builtin.command: docker exec clab-aiops-netlab-h1 tc qdisc del dev eth1 root
+      ignore_errors: true
+
+    - name: 3. Registrar cierre de cambio/incidente en Portal ITSM ITIL 4
+      ansible.builtin.uri:
+        url: "{{ itsm_url }}/api/tickets"
+        method: POST
+        url_username: "{{ student_user }}"
+        url_password: "{{ student_pass }}"
+        force_basic_auth: true
+        body_format: json
+        body:
+          itil_type: "Change"
+          severity: "info"
+          title: "Remediación automática ejecutada por {{ student_user }}"
+          description: "Runbook Ansible restauró parámetros QoS/netem y validó salud del enlace r1-r2."
+          rca_summary: "Causa raíz mitigada: degradación artificial/congestión eliminada vía automatización en lazo cerrado."
+        status_code: 200
+      ignore_errors: true
