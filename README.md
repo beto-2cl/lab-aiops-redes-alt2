@@ -1,4 +1,4 @@
-# Laboratorio de AIOps y Automatización de Redes (Alternativa 2 — 100% Gratuito)
+# Laboratorio de AIOps y Automatización de Redes (100% Gratuito)
 
 Entorno virtual en línea para **10 estudiantes** durante **3 semanas** a **$0 USD**, basado en **GitHub Codespaces** (Containerlab, ns-3, Prometheus, Alertmanager, Grafana, Portal ITSM ITIL 4, Ansible) + **Kaggle Notebooks / Google Colab** (GPU 2× NVIDIA T4 para **NVIDIA Sionna** y modelos **AIOps / RCA**).
 
